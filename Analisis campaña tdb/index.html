@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Comparativo: Campañas 2024 vs 2025</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container { 
+            max-width: 1200px;
+            margin: auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 { color: #333; }
+        h1 { text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { border-top: 1px solid #eee; padding-top: 20px; margin-top: 30px; }
+        .chart-container { 
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 20px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .kpi-table { 
+            margin-top: 20px; 
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+        /* Estilos para la tabla generada por pandas */
+        .table {
+            width: 100%;
+            margin-bottom: 1rem;
+            color: #212529;
+            border-collapse: collapse;
+        }
+        .table th, .table td {
+            padding: 0.75rem;
+            vertical-align: top;
+            border-top: 1px solid #dee2e6;
+        }
+        .table thead th {
+            vertical-align: bottom;
+            border-bottom: 2px solid #dee2e6;
+            text-align: left;
+        }
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        /* Alineación de tablas de ranking */
+        .table-sm th { text-align: left; }
+        .table-sm td { text-align: right; }
+        .table-sm th:first-child, .table-sm td:first-child { text-align: left; }
+        .table-sm th:nth-child(2), .table-sm td:nth-child(2) { text-align: left; }
+
+        /* Alineación de tabla principal */
+        .kpi-table .table th { text-align: left; }
+        .kpi-table .table td { text-align: right; }
+        
+        .summary-text {
+            background-color: #eef7ff;
+            border-left: 5px solid #0d6efd;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Análisis de Productividad: Campañas 2024 vs 2025</h1>
+        
+        <h2>Resumen Ejecutivo</h2>
+        <div class="summary-text">
+            <p>El análisis comparativo de las campañas 2024 y 2025 muestra una **severa contracción en la productividad** de la última campaña. A pesar de contar con la misma superficie y número de plantas (parámetros igualados para el análisis), la producción total de **Kilos Netos cayó un -26.45%**.</p>
+            <p>Esta caída se traduce directamente en una pérdida de eficiencia: el rendimiento de **Kilos por Hectárea** y **Kilos por Planta** disminuyó en la misma proporción (-26.45%).</p>
+        </div>
+
+        <h3>Tabla Resumen de KPIs Generales</h3>
+        <div class="kpi-table">
+            <table class="table table-striped" border="0">
+  <thead>
+    <tr>
+      <th></th>
+      <th>Campaña 2024</th>
+      <th>Campaña 2025</th>
+      <th>% Cambio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Kilos Totales</th>
+      <td>414,980.81</td>
+      <td>305,226.90</td>
+      <td>-26.45%</td>
+    </tr>
+    <tr>
+      <th>Superficie Total (Ha)</th>
+      <td>74.06</td>
+      <td>74.06</td>
+      <td>0.00%</td>
+    </tr>
+    <tr>
+      <th>Plantas Totales</th>
+      <td>266,909.00</td>
+      <td>266,909.00</td>
+      <td>0.00%</td>
+    </tr>
+    <tr>
+      <th>Kilos por Hectárea (Prom)</th>
+      <td>5,603.31</td>
+      <td>4,121.35</td>
+      <td>-26.45%</td>
+    </tr>
+    <tr>
+      <th>Kilos por Planta (Prom)</th>
+      <td>1.55</td>
+      <td>1.14</td>
+      <td>-26.45%</td>
+    </tr>
+  </tbody>
+</table>
+        </div>
+
+        <h2>Ranking de Lotes por Eficiencia (Kg/Ha)</h2>
+        <p>Para identificar el desempeño a nivel micro, se rankean los lotes/variedades según su eficiencia. Esto ayuda a ver qué unidades fueron más productivas en 2025 y cuáles sufrieron los mayores cambios.</p>
+        
+        <div class="row">
+            <div class="col-lg-6">
+                <h3>Top 5 Lotes - Mayor Eficiencia (2025)</h3>
+                <p>Lotes con los Kg/Ha más altos en la última campaña.</p>
+                <div class="kpi-table">
+                    <table class="table table-striped table-sm" border="0" index="False">
+  <thead>
+    <tr>
+      <th>LOTE PRODUCTOR</th>
+      <th>VARIEDAD</th>
+      <th>KG_Ha_2025</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LOTE67</td>
+      <td>FARTHING</td>
+      <td>13,398</td>
+    </tr>
+    <tr>
+      <td>LOTE68</td>
+      <td>FARTHING</td>
+      <td>11,370</td>
+    </tr>
+    <tr>
+      <td>LOTE7</td>
+      <td>ROCIO</td>
+      <td>9,972</td>
+    </tr>
+    <tr>
+      <td>LOTE8</td>
+      <td>ROCIO</td>
+      <td>9,235</td>
+    </tr>
+    <tr>
+      <td>LOTE9</td>
+      <td>ROCIO</td>
+      <td>8,304</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h3>Top 5 Lotes - Menor Eficiencia (2025)</h3>
+                <p>Lotes con los Kg/Ha más bajos (pero que reportaron cosecha > 0).</p>
+                <div class="kpi-table">
+                    <table class="table table-striped table-sm" border="0" index="False">
+  <thead>
+    <tr>
+      <th>LOTE PRODUCTOR</th>
+      <th>VARIEDAD</th>
+      <th>KG_Ha_2025</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LOTE10</td>
+      <td>SNOWCHASER</td>
+      <td>600</td>
+    </tr>
+    <tr>
+      <td>LOTE21</td>
+      <td>ROCIO</td>
+      <td>1,600</td>
+    </tr>
+    <tr>
+      <td>LOTE13</td>
+      <td>ROCIO</td>
+      <td>1,726</td>
+    </tr>
+    <tr>
+      <td>LOTE66</td>
+      <td>FARTHING</td>
+      <td>1,782</td>
+    </tr>
+    <tr>
+      <td>LOTETDI5</td>
+      <td>SCINTILLA</td>
+      <td>1,805</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row" style="margin-top: 20px;">
+            <div class="col-lg-6">
+                <h3>Top 5 Lotes - Mayor Crecimiento % (2025 vs 2024)</h3>
+                <p>Lotes que más mejoraron su eficiencia (Kg/Ha).</p>
+                <div class="kpi-table">
+                    <table class="table table-striped table-sm" border="0" index="False">
+  <thead>
+    <tr>
+      <th>LOTE PRODUCTOR</th>
+      <th>VARIEDAD</th>
+      <th>KG_Ha_2024</th>
+      <th>KG_Ha_2025</th>
+      <th>pct_change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LOTE1</td>
+      <td>FARTHING</td>
+      <td>2,389</td>
+      <td>3,080</td>
+      <td>28.9%</td>
+    </tr>
+    <tr>
+      <td>LOTE44</td>
+      <td>EUREKA</td>
+      <td>6,224</td>
+      <td>6,980</td>
+      <td>12.1%</td>
+    </tr>
+    <tr>
+      <td>LOTE45</td>
+      <td>SWEET CRISP</td>
+      <td>2,916</td>
+      <td>3,090</td>
+      <td>6.0%</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h3>Top 5 Lotes - Mayor Declinación % (2025 vs 2024)</h3>
+                <p>Lotes que más cayeron en eficiencia (Kg/Ha).</p>
+                <div class="kpi-table">
+                    <table class="table table-striped table-sm" border="0" index="False">
+  <thead>
+    <tr>
+      <th>LOTE PRODUCTOR</th>
+      <th>VARIEDAD</th>
+      <th>KG_Ha_2024</th>
+      <th>KG_Ha_2025</th>
+      <th>pct_change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LOTE10</td>
+      <td>SNOWCHASER</td>
+      <td>3,329</td>
+      <td>600</td>
+      <td>-82.0%</td>
+    </tr>
+    <tr>
+      <td>LOTETDI5</td>
+      <td>SCINTILLA</td>
+      <td>6,634</td>
+      <td>1,805</td>
+      <td>-72.8%</td>
+    </tr>
+    <tr>
+      <td>LOTETDI3</td>
+      <td>SNOWCHASER</td>
+      <td>5,463</td>
+      <td>2,838</td>
+      <td>-48.0%</td>
+    </tr>
+    <tr>
+      <td>LOTE66</td>
+      <td>FARTHING</td>
+      <td>3,059</td>
+      <td>1,782</td>
+      <td>-41.7%</td>
+    </tr>
+    <tr>
+      <td>LOTETDI12</td>
+      <td>SPRINGHIGH</td>
+      <td>3,064</td>
+      <td>1,827</td>
+      <td>-40.4%</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+            </div>
+        </div>
+        <h2>Diagnóstico por Variedad</h2>
+        <p>Estos gráficos analizan la eficiencia real de cada variedad, independientemente de la corrección general. Muestran el rendimiento de Kg/Ha y Kg/Planta calculado sobre la superficie y conteo de plantas específico de *cada variedad*.</p>
+        
+        <h3>KPI: Kilos Totales por Variedad (2024 vs 2025)</h3>
+        <p>Se observa una caída generalizada en la producción de las variedades clave como SNOWCHASER, ROCIO y FARTHING.</p>
+        <div id="chart1" class="chart-container"></div>
+        
+        <h3>KPI: Eficiencia - Kilos por Hectárea por Variedad</h3>
+        <p>La eficiencia del terreno (Kg/Ha) cayó drásticamente en 2025 para la mayoría de las variedades, confirmando que las plantas rindieron menos.</p>
+        <div id="chart2" class="chart-container"></div>
+        
+        <h3>KPI: Eficiencia - Kilos por Planta por Variedad</h3>
+        <p>La eficiencia por planta individual muestra la misma tendencia negativa, corroborando la pérdida de rendimiento.</p>
+        <div id="chart3" class="chart-container"></div>
+
+        <h2>Diagnóstico de Eficiencia: Lote por Lote</h2>
+        <h3>Desempeño Lote/Variedad: KG/Ha (Lotes sobre la línea roja mejoraron)</h3>
+        <p>Este gráfico de dispersión compara la eficiencia de cada lote/variedad en 2024 (eje X) vs 2025 (eje Y). La gran mayoría de los puntos están <strong>por debajo de la línea roja</strong>, indicando que fueron menos eficientes en 2025.</p>
+        <div id="chart4" class="chart-container"></div>
+        
+        <h2>Conclusión del Analista</h2>
+        <div class="summary-text">
+            <p>La campaña 2025 experimentó una contracción severa en la productividad, con una **caída del 26.45% en los Kilos Totales**.</p>
+            <p>Es crucial entender que esta caída no se debe a una reducción en la superficie de siembra (que hemos estandarizado para este análisis), sino a una **pérdida sistémica de eficiencia**. Los indicadores clave, Kilos por Hectárea y Kilos por Planta, cayeron en la misma proporción.</p>
+            <p>El análisis por variedad (Gráficos 1-3) y por lote (Gráfico 4) confirma que no se trata de un problema aislado. La gran mayoría de las unidades productivas, incluyendo las variedades de mayor volumen como SNOWCHASER y ROCIO, rindieron significativamente menos.</p>
+            <p>Sin embargo, el análisis de rankings revela una historia más profunda. A pesar del escenario adverso, un pequeño grupo de lotes (como <strong>LOTE1</strong>, <strong>LOTE44</strong> y <strong>LOTE45</strong>) <strong>lograron ir contra la corriente y mejorar su eficiencia</strong>.</p>
+            <hr>
+            <p><strong>Recomendaciones de Acción:</strong></p>
+            <ol>
+                <li>Investigar las causas agronómicas o climáticas que provocaron la caída generalizada en 2025 (ej. plagas, estrés hídrico, cambios en la fertilización).</li>
+                <li>De forma prioritaria, <strong>visitar y auditar qué hicieron diferente los lotes con mayor crecimiento</strong> (LOTE1, LOTE44, LOTE45). El secreto para la recuperación de la próxima campaña podría estar en entender y replicar sus prácticas exitosas.</li>
+            </ol>
+        </div>
+        </div>
+
+    <script type"text/javascript">
+        // Especificación del Gráfico 1
+        const spec1 = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-6d01524316d2b638b93998f80bb59828"}, "mark": "bar", "encoding": {"color": {"field": "Campaña_str", "type": "nominal", "title": "Campaña"}, "column": {"field": "Campaña_str", "type": "nominal", "header": {"titleOrient": "bottom", "labelOrient": "bottom"}, "title": "Campaña"}, "tooltip": [{"field": "Campaña_str", "type": "nominal"}, {"field": "VARIEDAD", "type": "nominal"}, {"field": "Total_KG_Var", "type": "quantitative", "format": ",.0f"}], "x": {"field": "VARIEDAD", "type": "nominal", "sort": "-y", "title": "Variedad"}, "y": {"field": "Total_KG_Var", "type": "quantitative", "title": "Kilos Totales"}}, "title": "KPI: Kilos Totales por Variedad y Campaña", "$schema": "https://vega.github.io/schema/vega-lite/v5.17.0.json", "datasets": {"data-6d01524316d2b638b93998f80bb59828": [{"Campaña": 2024, "VARIEDAD": "EUREKA", "Total_KG_Var": 10954.3, "Total_Superficie_Var": 1.76, "Total_Plantas_Var": 6424.0, "KG_por_Hectarea": 6224.034090909091, "KG_por_Planta": 1.70530822
+, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "FARTHING", "Total_KG_Var": 57422.1, "Total_Superficie_Var": 9.94, "Total_Plantas_Var": 33177.0, "KG_por_Hectarea": 5776.871227364185, "KG_por_Planta": 1.730623866504205, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "KESTREL", "Total_KG_Var": 2878.7, "Total_Superficie_Var": 0.48, "Total_Plantas_Var": 1830.0, "KG_por_Hectarea": 5997.291666666667, "KG_por_Planta": 1.573059
+, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "PRIMADONNA", "Total_KG_Var": 13642.45, "Total_Superficie_Var": 2.74, "Total_Plantas_Var": 9987.0, "KG_por_Hectarea": 4978.996350364964, "KG_por_Planta": 1.3659977971362772, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "ROCIO", "Total_KG_Var": 94393.97, "Total_Superficie_Var": 17.52, "Total_Plantas_Var": 59840.0, "KG_por_Hectarea": 5387.783675800001, "KG_por_Planta": 1.5774126336898396, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SAN JOAQUIN", "Total_KG_Var": 46534.05, "Total_Superficie_Var": 7.46, "Total_Plantas_Var": 26861.0, "KG_por_Hectarea": 6237.808297587132, "KG_por_Planta": 1.732401995458099, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SCINTILLA", "Total_KG_Var": 5439.73, "Total_Superficie_Var": 0.82, "Total_Plantas_Var": 2823.0, "KG_por_Hectarea": 6633.817073170732, "KG_por_Planta": 1.9268863000354233, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SNOWCHASER", "Total_KG_Var": 148173.7, "Total_Superficie_Var": 26.26, "Total_Plantas_Var": 104719.0, "KG_por_Hectarea": 5642.213252475248, "KG_por_Planta": 1.4150001432426284, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SPRINGHIGH", "Total_KG_Var": 29092.48, "Total_Superficie_Var": 4.98, "Total_Plantas_Var": 16900.0, "KG_por_Hectarea": 5841.863453815261, "KG_por_Planta": 1.721448520710059, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SWEET CRISP", "Total_KG_Var": 5714.68, "Total_Superficie_Var": 1.96, "Total_Plantas_Var": 3100.0, "KG_por_Hectarea": 2915.6530612244898, "KG_por_Planta": 1.8434451612903225, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "VENTURA", "Total_KG_Var": 734.65, "Total_Superficie_Var": 0.14, "Total_Plantas_Var": 448.0, "KG_por_Hectarea": 5247.5, "KG_por_Planta": 1.63984375, "Campaña_str": "2024"}, {"Campaña": 2025, "VARIEDAD": "EUREKA", "Total_KG_Var": 12285.25, "Total_Superficie_Var": 1.76, "Total_Plantas_Var": 6424.0, "KG_por_Hectarea": 6980.255681818182, "KG_por_Planta": 1.9124280822
+, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "FARTHING", "Total_KG_Var": 47744.85, "Total_Superficie_Var": 9.94, "Total_Plantas_Var": 33177.0, "KG_por_Hectarea": 4803.30482917505, "KG_por_Planta": 1.43906660608253, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "KESTREL", "Total_KG_Var": 1367.3, "Total_Superficie_Var": 0.48, "Total_Plantas_Var": 1830.0, "KG_por_Hectarea": 2848.541666666667, "KG_por_Planta": 0.7471584699453552, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "PRIMADONNA", "Total_KG_Var": 8571.06, "Total_Superficie_Var": 2.74, "Total_Plantas_Var": 9987.0, "KG_por_Hectarea": 3128.124087591241, "KG_por_Planta": 0.8582336968058476, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "ROCIO", "Total_KG_Var": 75268.05, "Total_Superficie_Var": 17.52, "Total_Plantas_Var": 59840.0, "KG_por_Hectarea": 4296.121575342466, "KG_por_Planta": 1.257821657753994, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SAN JOAQUIN", "Total_KG_Var": 29359.4, "Total_Superficie_Var": 7.46, "Total_Plantas_Var": 26861.0, "KG_por_Hectarea": 3935.576407506702, "KG_por_Planta": 1.0930121737835524, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SCINTILLA", "Total_KG_Var": 1479.83, "Total_Superficie_Var": 0.82, "Total_Plantas_Var": 2823.0, "KG_por_Hectarea": 1804.670731707317, "KG_por_Planta": 0.5240276298264257, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SNOWCHASER", "Total_KG_Var": 101209.52, "Total_Superficie_Var": 27.49, "Total_Plantas_Var": 109293.0, "KG_por_Hectarea": 3681.6850000000004, "KG_por_Planta": 0.926038378523605, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SPRINGHIGH", "Total_KG_Var": 21432.77, "Total_Superficie_Var": 4.98, "Total_Plantas_Var": 16900.0, "KG_por_Hectarea": 4303.769076305221, "KG_por_Planta": 1.2682112426035502, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SWEET CRISP", "Total_KG_Var": 6077.32, "Total_Superficie_Var": 1.96, "Total_Plantas_Var": 3100.0, "KG_por_Hectarea": 3090.469387755102, "KG_por_Planta": 1.9604258064516128, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "VENTURA", "Total_KG_Var": 431.55, "Total_Superficie_Var": 0.14, "Total_Plantas_Var": 448.0, "KG_por_Hectarea": 3082.5, "KG_por_Planta": 0.96328125, "Campaña_str": "2025"}]}};
+        
+        // Especificación del Gráfico 2
+        const spec2 = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-6d01524316d2b638b93998f80bb59828"}, "mark": "bar", "encoding": {"color": {"field": "Campaña_str", "type": "nominal", "title": "Campaña"}, "column": {"field": "Campaña_str", "type": "nominal", "header": {"titleOrient": "bottom", "labelOrient": "bottom"}, "title": "Campaña"}, "tooltip": [{"field": "Campaña_str", "type": "nominal"}, {"field": "VARIEDAD", "type": "nominal"}, {"field": "KG_por_Hectarea", "type": "quantitative", "format": ",.2f"}], "x": {"field": "VARIEDAD", "type": "nominal", "sort": "-y", "title": "Variedad"}, "y": {"field": "KG_por_Hectarea", "type": "quantitative", "title": "Kilos por Hectárea"}}, "title": "KPI: Kilos por Hectárea (Eficiencia) por Variedad y Campaña", "$schema": "https://vega.github.io/schema/vega-lite/v5.17.0.json", "datasets": {"data-6d01524316d2b638b93998f80bb59828": [{"Campaña": 2024, "VARIEDAD": "EUREKA", "Total_KG_Var": 10954.3, "Total_Superficie_Var": 1.76, "Total_Plantas_Var": 6424.0, "KG_por_Hectarea": 6224.034090909091, "KG_por_Planta": 1.70530822
+, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "FARTHING", "Total_KG_Var": 57422.1, "Total_Superficie_Var": 9.94, "Total_Plantas_Var": 33177.0, "KG_por_Hectarea": 5776.871227364185, "KG_por_Planta": 1.730623866504205, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "KESTREL", "Total_KG_Var": 2878.7, "Total_Superficie_Var": 0.48, "Total_Plantas_Var": 1830.0, "KG_por_Hectarea": 5997.291666666667, "KG_por_Planta": 1.573059
+, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "PRIMADONNA", "Total_KG_Var": 13642.45, "Total_Superficie_Var": 2.74, "Total_Plantas_Var": 9987.0, "KG_por_Hectarea": 4978.996350364964, "KG_por_Planta": 1.3659977971362772, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "ROCIO", "Total_KG_Var": 94393.97, "Total_Superficie_Var": 17.52, "Total_Plantas_Var": 59840.0, "KG_por_Hectarea": 5387.783675800001, "KG_por_Planta": 1.5774126336898396, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SAN JOAQUIN", "Total_KG_Var": 46534.05, "Total_Superficie_Var": 7.46, "Total_Plantas_Var": 26861.0, "KG_por_Hectarea": 6237.808297587132, "KG_por_Planta": 1.732401995458099, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SCINTILLA", "Total_KG_Var": 5439.73, "Total_Superficie_Var": 0.82, "Total_Plantas_Var": 2823.0, "KG_por_Hectarea": 6633.817073170732, "KG_por_Planta": 1.9268863000354233, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SNOWCHASER", "Total_KG_Var": 148173.7, "Total_Superficie_Var": 26.26, "Total_Plantas_Var": 104719.0, "KG_por_Hectarea": 5642.213252475248, "KG_por_Planta": 1.4150001432426284, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SPRINGHIGH", "Total_KG_Var": 29092.48, "Total_Superficie_Var": 4.98, "Total_Plantas_Var": 16900.0, "KG_por_Hectarea": 5841.863453815261, "KG_por_Planta": 1.721448520710059, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SWEET CRISP", "Total_KG_Var": 5714.68, "Total_Superficie_Var": 1.96, "Total_Plantas_Var": 3100.0, "KG_por_Hectarea": 2915.6530612244898, "KG_por_Planta": 1.8434451612903225, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "VENTURA", "Total_KG_Var": 734.65, "Total_Superficie_Var": 0.14, "Total_Plantas_Var": 448.0, "KG_por_Hectarea": 5247.5, "KG_por_Planta": 1.63984375, "Campaña_str": "2024"}, {"Campaña": 2025, "VARIEDAD": "EUREKA", "Total_KG_Var": 12285.25, "Total_Superficie_Var": 1.76, "Total_Plantas_Var": 6424.0, "KG_por_Hectarea": 6980.255681818182, "KG_por_Planta": 1.9124280822
+, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "FARTHING", "Total_KG_Var": 47744.85, "Total_Superficie_Var": 9.94, "Total_Plantas_Var": 33177.0, "KG_por_Hectarea": 4803.30482917505, "KG_por_Planta": 1.43906660608253, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "KESTREL", "Total_KG_Var": 1367.3, "Total_Superficie_Var": 0.48, "Total_Plantas_Var": 1830.0, "KG_por_Hectarea": 2848.541666666667, "KG_por_Planta": 0.7471584699453552, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "PRIMADONNA", "Total_KG_Var": 8571.06, "Total_Superficie_Var": 2.74, "Total_Plantas_Var": 9987.0, "KG_por_Hectarea": 3128.124087591241, "KG_por_Planta": 0.8582336968058476, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "ROCIO", "Total_KG_Var": 75268.05, "Total_Superficie_Var": 17.52, "Total_Plantas_Var": 59840.0, "KG_por_Hectarea": 4296.121575342466, "KG_por_Planta": 1.257821657753994, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SAN JOAQUIN", "Total_KG_Var": 29359.4, "Total_Superficie_Var": 7.46, "Total_Plantas_Var": 26861.0, "KG_por_Hectarea": 3935.576407506702, "KG_por_Planta": 1.0930121737835524, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SCINTILLA", "Total_KG_Var": 1479.83, "Total_Superficie_Var": 0.82, "Total_Plantas_Var": 2823.0, "KG_por_Hectarea": 1804.670731707317, "KG_por_Planta": 0.5240276298264257, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SNOWCHASER", "Total_KG_Var": 101209.52, "Total_Superficie_Var": 27.49, "Total_Plantas_Var": 109293.0, "KG_por_Hectarea": 3681.6850000000004, "KG_por_Planta": 0.926038378523605, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SPRINGHIGH", "Total_KG_Var": 21432.77, "Total_Superficie_Var": 4.98, "Total_Plantas_Var": 16900.0, "KG_por_Hectarea": 4303.769076305221, "KG_por_Planta": 1.2682112426035502, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SWEET CRISP", "Total_KG_Var": 6077.32, "Total_Superficie_Var": 1.96, "Total_Plantas_Var": 3100.0, "KG_por_Hectarea": 3090.469387755102, "KG_por_Planta": 1.9604258064516128, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "VENTURA", "Total_KG_Var": 431.55, "Total_Superficie_Var": 0.14, "Total_Plantas_Var": 448.0, "KG_por_Hectarea": 3082.5, "KG_por_Planta": 0.96328125, "Campaña_str": "2025"}]}};
+        
+        // Especificación del Gráfico 3
+        const spec3 = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-6d01524316d2b638b93998f80bb59828"}, "mark": "bar", "encoding": {"color": {"field": "Campaña_str", "type": "nominal", "title": "Campaña"}, "column": {"field": "Campaña_str", "type": "nominal", "header": {"titleOrient": "bottom", "labelOrient": "bottom"}, "title": "Campaña"}, "tooltip": [{"field": "Campaña_str", "type": "nominal"}, {"field": "VARIEDAD", "type": "nominal"}, {"field": "KG_por_Planta", "type": "quantitative", "format": ",.3f"}], "x": {"field": "VARIEDAD", "type": "nominal", "sort": "-y", "title": "Variedad"}, "y": {"field": "KG_por_Planta", "type": "quantitative", "title": "Kilos por Planta"}}, "title": "KPI: Kilos por Planta (Eficiencia) por Variedad y Campaña", "$schema": "https://vega.github.io/schema/vega-lite/v5.17.0.json", "datasets": {"data-6d01524316d2b638b93998f80bb59828": [{"Campaña": 2024, "VARIEDAD": "EUREKA", "Total_KG_Var": 10954.3, "Total_Superficie_Var": 1.76, "Total_Plantas_Var": 6424.0, "KG_por_Hectarea": 6224.034090909091, "KG_por_Planta": 1.70530822
+, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "FARTHING", "Total_KG_Var": 57422.1, "Total_Superficie_Var": 9.94, "Total_Plantas_Var": 33177.0, "KG_por_Hectarea": 5776.871227364185, "KG_por_Planta": 1.730623866504205, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "KESTREL", "Total_KG_Var": 2878.7, "Total_Superficie_Var": 0.48, "Total_Plantas_Var": 1830.0, "KG_por_Hectarea": 5997.291666666667, "KG_por_Planta": 1.573059
+, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "PRIMADONNA", "Total_KG_Var": 13642.45, "Total_Superficie_Var": 2.74, "Total_Plantas_Var": 9987.0, "KG_por_Hectarea": 4978.996350364964, "KG_por_Planta": 1.3659977971362772, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "ROCIO", "Total_KG_Var": 94393.97, "Total_Superficie_Var": 17.52, "Total_Plantas_Var": 59840.0, "KG_por_Hectarea": 5387.783675800001, "KG_por_Planta": 1.5774126336898396, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SAN JOAQUIN", "Total_KG_Var": 46534.05, "Total_Superficie_Var": 7.46, "Total_Plantas_Var": 26861.0, "KG_por_Hectarea": 6237.808297587132, "KG_por_Planta": 1.732401995458099, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SCINTILLA", "Total_KG_Var": 5439.73, "Total_Superficie_Var": 0.82, "Total_Plantas_Var": 2823.0, "KG_por_Hectarea": 6633.817073170732, "KG_por_Planta": 1.9268863000354233, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SNOWCHASER", "Total_KG_Var": 148173.7, "Total_Superficie_Var": 26.26, "Total_Plantas_Var": 104719.0, "KG_por_Hectarea": 5642.213252475248, "KG_por_Planta": 1.4150001432426284, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SPRINGHIGH", "Total_KG_Var": 29092.48, "Total_Superficie_Var": 4.98, "Total_Plantas_Var": 16900.0, "KG_por_Hectarea": 5841.863453815261, "KG_por_Planta": 1.721448520710059, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "SWEET CRISP", "Total_KG_Var": 5714.68, "Total_Superficie_Var": 1.96, "Total_Plantas_Var": 3100.0, "KG_por_Hectarea": 2915.6530612244898, "KG_por_Planta": 1.8434451612903225, "Campaña_str": "2024"}, {"Campaña": 2024, "VARIEDAD": "VENTURA", "Total_KG_Var": 734.65, "Total_Superficie_Var": 0.14, "Total_Plantas_Var": 448.0, "KG_por_Hectarea": 5247.5, "KG_por_Planta": 1.63984375, "Campaña_str": "2024"}, {"Campaña": 2025, "VARIEDAD": "EUREKA", "Total_KG_Var": 12285.25, "Total_Superficie_Var": 1.76, "Total_Plantas_Var": 6424.0, "KG_por_Hectarea": 6980.255681818182, "KG_por_Planta": 1.9124280822
+, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "FARTHING", "Total_KG_Var": 47744.85, "Total_Superficie_Var": 9.94, "Total_Plantas_Var": 33177.0, "KG_por_Hectarea": 4803.30482917505, "KG_por_Planta": 1.43906660608253, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "KESTREL", "Total_KG_Var": 1367.3, "Total_Superficie_Var": 0.48, "Total_Plantas_Var": 1830.0, "KG_por_Hectarea": 2848.541666666667, "KG_por_Planta": 0.7471584699453552, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "PRIMADONNA", "Total_KG_Var": 8571.06, "Total_Superficie_Var": 2.74, "Total_Plantas_Var": 9987.0, "KG_por_Hectarea": 3128.124087591241, "KG_por_Planta": 0.8582336968058476, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "ROCIO", "Total_KG_Var": 75268.05, "Total_Superficie_Var": 17.52, "Total_Plantas_Var": 59840.0, "KG_por_Hectarea": 4296.121575342466, "KG_por_Planta": 1.257821657753994, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SAN JOAQUIN", "Total_KG_Var": 29359.4, "Total_Superficie_Var": 7.46, "Total_Plantas_Var": 26861.0, "KG_por_Hectarea": 3935.576407506702, "KG_por_Planta": 1.0930121737835524, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SCINTILLA", "Total_KG_Var": 1479.83, "Total_Superficie_Var": 0.82, "Total_Plantas_Var": 2823.0, "KG_por_Hectarea": 1804.670731707317, "KG_por_Planta": 0.5240276298264257, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SNOWCHASER", "Total_KG_Var": 101209.52, "Total_Superficie_Var": 27.49, "Total_Plantas_Var": 109293.0, "KG_por_Hectarea": 3681.6850000000004, "KG_por_Planta": 0.926038378523605, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SPRINGHIGH", "Total_KG_Var": 21432.77, "Total_Superficie_Var": 4.98, "Total_Plantas_Var": 16900.0, "KG_por_Hectarea": 4303.769076305221, "KG_por_Planta": 1.2682112426035502, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "SWEET CRISP", "Total_KG_Var": 6077.32, "Total_Superficie_Var": 1.96, "Total_Plantas_Var": 3100.0, "KG_por_Hectarea": 3090.469387755102, "KG_por_Planta": 1.9604258064516128, "Campaña_str": "2025"}, {"Campaña": 2025, "VARIEDAD": "VENTURA", "Total_KG_Var": 431.55, "Total_Superficie_Var": 0.14, "Total_Plantas_Var": 448.0, "KG_por_Hectarea": 3082.5, "KG_por_Planta": 0.96328125, "Campaña_str": "2025"}]}};
+        
+        // Especificación del Gráfico 4
+        const spec4 = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-484d8527a24733bb8a02a8264d89626e"}, "mark": {"type": "circle", "size": 60}, "encoding": {"tooltip": [{"field": "LOTE PRODUCTOR", "type": "nominal"}, {"field": "VARIEDAD", "type": "nominal"}, {"field": "KG_Ha_2024", "type": "quantitative", "format": ",.0f"}, {"field": "KG_Ha_2025", "type": "quantitative", "format": ",.0f"}], "x": {"field": "KG_Ha_2024", "type": "quantitative", "scale": {"domain": [0, 16670.36440677966]}, "title": "Kilos por Hectárea 2024"}, "y": {"field": "KG_Ha_2025", "type": "quantitative", "scale": {"domain": [0, 16670.36440677966]}, "title": "Kilos por Hectárea 2025"}}, "title": "Desempeño Lote/Variedad: Eficiencia KG/Ha (2025 vs 2024)"}, {"data": {"name": "data-6e5a6067b5e4c6c0b3c69c6ac12c3325"}, "mark": {"type": "line", "color": "red", "strokeDash": [3, 3]}, "encoding": {"x": {"field": "x", "type": "quantitative"}, "y": {"field": "y", "type": "quantitative"}}}], "title": "Desempeño Lote/Variedad: KG/Ha (Lotes sobre la línea roja mejoraron)", "$schema": "https://vega.github.io/schema/vega-lite/v5.17.0.json", "datasets": {"data-484d8527a24733bb8a02a8264d89626e": [{"LOTE PRODUCTOR": "LOTE1", "VARIEDAD": "FARTHING", "KG_Ha_2024": 2388.858695652174, "KG_Ha_2025": 3079.83695652174}, {"LOTE PRODUCTOR": "LOTE10", "VARIEDAD": "ROCIO", "KG_Ha_2024": 0.0, "KG_Ha_2025": 0.0}, {"LOTE PRODUCTOR": "LOTE10", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 3329.098591549296, "KG_Ha_2025": 599.5915492957747}, {"LOTE PRODUCTOR": "LOTE101", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 6068.697916666667, "KG_Ha_2025": 3443.916666666667}, {"LOTE PRODUCTOR": "LOTE102", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 4906.966666666666, "KG_Ha_2025": 3131.783333333333}, {"LOTE PRODUCTOR": "LOTE103", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 4894.619047619047, "KG_Ha_2025": 3280.952380952381}, {"LOTE PRODUCTOR": "LOTE104", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 4930.5, "KG_Ha_2025": 3538.535714285714}, {"LOTE PRODUCTOR": "LOTE105", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5262.148148148148, "KG_Ha_2025": 3242.0}, {"LOTE PRODUCTOR": "LOTE106", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5792.057142857143, "KG_Ha_2025": 3662.9142857142857}, {"LOTE PRODUCTOR": "LOTE107", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5831.666666666667, "KG_Ha_2025": 4141.060606060606}, {"LOTE PRODUCTOR": "LOTE108", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 6223.125, "KG_Ha_2025": 4181.71875}, {"LOTE PRODUCTOR": "LOTE109", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 4134.75, "KG_Ha_2025": 2734.0}, {"LOTE PRODUCTOR": "LOTE110", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 4658.5, "KG_Ha_2025": 2984.75}, {"LOTE PRODUCTOR": "LOTE111", "VARIEDAD": "KESTREL", "KG_Ha_2024": 5997.291666666667, "KG_Ha_2025": 2848.541666666667}, {"LOTE PRODUCTOR": "LOTE111", "VARIEDAD": "VENTURA", "KG_Ha_2024": 5247.5, "KG_Ha_2025": 3082.5}, {"LOTE PRODUCTOR": "LOTE13", "VARIEDAD": "ROCIO", "KG_Ha_2024": 3014.24, "KG_Ha_2025": 1726.04}, {"LOTE PRODUCTOR": "LOTE14", "VARIEDAD": "FARTHING", "KG_Ha_2024": 6436.567164179105, "KG_Ha_2025": 4545.970149253731}, {"LOTE PRODUCTOR": "LOTE15", "VARIEDAD": "FARTHING", "KG_Ha_2024": 7458.75, "KG_Ha_2025": 5602.8125}, {"LOTE PRODUCTOR": "LOTE16", "VARIEDAD": "FARTHING", "KG_Ha_2024": 8295.681818181818, "KG_Ha_2025": 6019.545454545455}, {"LOTE PRODUCTOR": "LOTE17", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5462.833333333333, "KG_Ha_2025": 3138.566666666667}, {"LOTE PRODUCTOR": "LOTE18", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 1215.3478260869565, "KG_Ha_2025": 0.0}, {"LOTE PRODUCTOR": "LOTE19", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5227.173913043478, "KG_Ha_2025": 3465.173913043478}, {"LOTE PRODUCTOR": "LOTE2", "VARIEDAD": "ROCIO", "KG_Ha_2024": 2919.4642857142858, "KG_Ha_2025": 2426.6071428571427}, {"LOTE PRODUCTOR": "LOTE20", "VARIEDAD": "ROCIO", "KG_Ha_2024": 3217.391304347826, "KG_Ha_2025": 2108.8260869565215}, {"LOTE PRODUCTOR": "LOTE21", "VARIEDAD": "ROCIO", "KG_Ha_2024": 2404.181818181818, "KG_Ha_2025": 1599.6363636363635}, {"LOTE PRODUCTOR": "LOTE22", "VARIEDAD": "ROCIO", "KG_Ha_2024": 3130.6923076923076, "KG_Ha_2025": 2045.0}, {"LOTE PRODUCTOR": "LOTE23", "VARIEDAD": "ROCIO", "KG_Ha_2024": 4913.846153846154, "KG_Ha_2025": 3878.076923076923}, {"LOTE PRODUCTOR": "LOTE24", "VARIEDAD": "ROCIO", "KG_Ha_2024": 4016.3636363636365, "KG_Ha_2025": 3315.818181818182}, {"LOTE PRODUCTOR": "LOTE25", "VARIEDAD": "ROCIO", "KG_Ha_2024": 5243.615384615385, "KG_Ha_2025": 4272.769230769231}, {"LOTE PRODUCTOR": "LOTE26", "VARIEDAD": "ROCIO", "KG_Ha_2024": 5448.272727272727, "KG_Ha_2025": 4496.090909090909}, {"LOTE PRODUCTOR": "LOTE27", "VARIEDAD": "ROCIO", "KG_Ha_2024": 6223.363636363636, "KG_Ha_2025": 4906.454545454545}, {"LOTE PRODUCTOR": "LOTE28", "VARIEDAD": "ROCIO", "KG_Ha_2024": 5510.166666666667, "KG_Ha_2025": 4761.333333333333}, {"LOTE PRODUCTOR": "LOTE29", "VARIEDAD": "ROCIO", "KG_Ha_2024": 6878.5, "KG_Ha_2025": 5831.0}, {"LOTE PRODUCTOR": "LOTE3", "VARIEDAD": "ROCIO", "KG_Ha_2024": 4825.263157894737, "KG_Ha_2025": 4032.736842105263}, {"LOTE PRODUCTOR": "LOTE30", "VARIEDAD": "FARTHING", "KG_Ha_2024": 4831.0, "KG_Ha_2025": 3889.3333333333335}, {"LOTE PRODUCTOR": "LOTE31", "VARIEDAD": "FARTHING", "KG_Ha_2024": 4353.4, "KG_Ha_2025": 3617.4}, {"LOTE PRODUCTOR": "LOTE32", "VARIEDAD": "FARTHING", "KG_Ha_2024": 4905.153846153846, "KG_Ha_2025": 4099.615384615385}, {"LOTE PRODUCTOR": "LOTE33", "VARIEDAD": "FARTHING", "KG_Ha_2024": 5064.6, "KG_Ha_2025": 3583.4}, {"LOTE PRODUCTOR": "LOTE34", "VARIEDAD": "FARTHING", "KG_Ha_2024": 4543.666666666667, "KG_Ha_2025": 3390.5833333333335}, {"LOTE PRODUCTOR": "LOTE35", "VARIEDAD": "FARTHING", "KG_Ha_2024": 3862.6666666666665, "KG_Ha_2025": 3051.4166666666665}, {"LOTE PRODUCTOR": "LOTE36", "VARIEDAD": "FARTHING", "KG_Ha_2024": 3581.6666666666665, "KG_Ha_2025": 3050.25}, {"LOTE PRODUCTOR": "LOTE37", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5697.045454545454, "KG_Ha_2025": 3280.0}, {"LOTE PRODUCTOR": "LOTE38", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 4153.277777777778, "KG_Ha_2025": 2862.388888888889}, {"LOTE PRODUCTOR": "LOTE39", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 3505.777777777778, "KG_Ha_2025": 2361.3333333333335}, {"LOTE PRODUCTOR": "LOTE4", "VARIEDAD": "FARTHING", "KG_Ha_2024": 5117.391304347826, "KG_Ha_2025": 4357.717391304348}, {"LOTE PRODUCTOR": "LOTE40", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 4983.833333333333, "KG_Ha_2025": 3217.3333333333335}, {"LOTE PRODUCTOR": "LOTE41", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 7443.083333333333, "KG_Ha_2025": 5621.5}, {"LOTE PRODUCTOR": "LOTE42", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 8205.416666666667, "KG_Ha_2025": 6344.0}, {"LOTE PRODUCTOR": "LOTE43", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 7458.166666666667, "KG_Ha_2025": 6125.75}, {"LOTE PRODUCTOR": "LOTE44", "VARIEDAD": "EUREKA", "KG_Ha_2024": 6224.034090909091, "KG_Ha_2025": 6980.255681818182}, {"LOTE PRODUCTOR": "LOTE45", "VARIEDAD": "SWEET CRISP", "KG_Ha_2024": 2915.6530612244898, "KG_Ha_2025": 3090.469387755102}, {"LOTE PRODUCTOR": "LOTE46", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 5082.727272727273, "KG_Ha_2025": 3290.0}, {"LOTE PRODUCTOR": "LOTE47", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 6231.785714285714, "KG_Ha_2025": 3532.785714285714}, {"LOTE PRODUCTOR": "LOTE48", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 6736.214285714286, "KG_Ha_2025": 4016.714285714286}, {"LOTE PRODUCTOR": "LOTE49", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 7258.857142857143, "KG_Ha_2025": 4496.0}, {"LOTE PRODUCTOR": "LOTE5", "VARIEDAD": "ROCIO", "KG_Ha_2024": 6401.785714285714, "KG_Ha_2025": 5792.0}, {"LOTE PRODUCTOR": "LOTE50", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 5753.190476190476, "KG_Ha_2025": 4272.238095238095}, {"LOTE PRODUCTOR": "LOTE51", "VARIEDAD": "ROCIO", "KG_Ha_2024": 5786.190476190476, "KG_Ha_2025": 5110.142857142857}, {"LOTE PRODUCTOR": "LOTE52", "VARIEDAD": "ROCIO", "KG_Ha_2024": 7096.52380952381, "KG_Ha_2025": 6398.0}, {"LOTE PRODUCTOR": "LOTE53", "VARIEDAD": "ROCIO", "KG_Ha_2024": 8632.761904761905, "KG_Ha_2025": 7882.380952380953}, {"LOTE PRODUCTOR": "LOTE54", "VARIEDAD": "ROCIO", "KG_Ha_2024": 7924.52380952381, "KG_Ha_2025": 7458.761904761905}, {"LOTE PRODUCTOR": "LOTE55", "VARIEDAD": "ROCIO", "KG_Ha_2024": 7765.285714285714, "KG_Ha_2025": 6920.761904761905}, {"LOTE PRODUCTOR": "LOTE56", "VARIEDAD": "ROCIO", "KG_Ha_2024": 6599.47619047619, "KG_Ha_2025": 5466.857142857143}, {"LOTE PRODUCTOR": "LOTE57", "VARIEDAD": "ROCIO", "KG_Ha_2024": 4991.047619047619, "KG_Ha_2025": 3720.5238095238096}, {"LOTE PRODUCTOR": "LOTE58", "VARIEDAD": "ROCIO", "KG_Ha_2024": 4402.761904761905, "KG_Ha_2025": 3209.761904761905}, {"LOTE PRODUCTOR": "LOTE59", "VARIEDAD": "ROCIO", "KG_Ha_2024": 4652.571428571428, "KG_Ha_2025": 3058.047619047619}, {"LOTE PRODUCTOR": "LOTE6", "VARIEDAD": "ROCIO", "KG_Ha_2024": 8786.130434782608, "KG_Ha_2025": 7370.086956521739}, {"LOTE PRODUCTOR": "LOTE60", "VARIEDAD": "FARTHING", "KG_Ha_2024": 7678.0, "KG_Ha_2025": 6056.8}, {"LOTE PRODUCTOR": "LOTE61", "VARIEDAD": "FARTHING", "KG_Ha_2024": 7524.4, "KG_Ha_2025": 6735.6}, {"LOTE PRODUCTOR": "LOTE62", "VARIEDAD": "FARTHING", "KG_Ha_2024": 8225.8, "KG_Ha_2025": 7436.4}, {"LOTE PRODUCTOR": "LOTE63", "VARIEDAD": "FARTHING", "KG_Ha_2024": 7438.4, "KG_Ha_2025": 6710.2}, {"LOTE PRODUCTOR": "LOTE64", "VARIEDAD": "FARTHING", "KG_Ha_2024": 5267.8, "KG_Ha_2025": 4485.4}, {"LOTE PRODUCTOR": "LOTE65", "VARIEDAD": "FARTHING", "KG_Ha_2024": 3757.4, "KG_Ha_2025": 2862.0}, {"LOTE PRODUCTOR": "LOTE66", "VARIEDAD": "FARTHING", "KG_Ha_2024": 3059.2, "KG_Ha_2025": 1782.4}, {"LOTE PRODUCTOR": "LOTE67", "VARIEDAD": "FARTHING", "KG_Ha_2024": 16670.36440677966, "KG_Ha_2025": 13397.71186440678}, {"LOTE PRODUCTOR": "LOTE68", "VARIEDAD": "FARTHING", "KG_Ha_2024": 12891.101694915255, "KG_Ha_2025": 11370.0}, {"LOTE PRODUCTOR": "LOTE7", "VARIEDAD": "ROCIO", "KG_Ha_2024": 11466.0, "KG_Ha_2025": 9972.25}, {"LOTE PRODUCTOR": "LOTE8", "VARIEDAD": "ROCIO", "KG_Ha_2024": 12278.0, "KG_Ha_2025": 9235.0}, {"LOTE PRODUCTOR": "LOTE9", "VARIEDAD": "ROCIO", "KG_Ha_2024": 10595.6, "KG_Ha_2025": 8303.8}, {"LOTE PRODUCTOR": "LOTETDI1", "VARIEDAD": "FARTHING", "KG_Ha_2024": 4991.630434782609, "KG_Ha_2025": 3848.315217391304}, {"LOTE PRODUCTOR": "LOTETDI10", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 7254.347826086956, "KG_Ha_2025": 4615.326086956521}, {"LOTE PRODUCTOR": "LOTETDI11", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 5625.555555555555, "KG_Ha_2025": 4906.666666666667}, {"LOTE PRODUCTOR": "LOTETDI12", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 3064.0, "KG_Ha_2025": 1827.2}, {"LOTE PRODUCTOR": "LOTETDI13", "VARIEDAD": "SPRINGHIGH", "KG_Ha_2024": 6223.5, "KG_Ha_2025": 4647.75}, {"LOTE PRODUCTOR": "LOTETDI14", "VARIEDAD": "PRIMADONNA", "KG_Ha_2024": 3020.0, "KG_Ha_2025": 1698.888888888889}, {"LOTE PRODUCTOR": "LOTETDI15", "VARIEDAD": "PRIMADONNA", "KG_Ha_2024": 5790.277777777778, "KG_Ha_2025": 3811.9444444444443}, {"LOTE PRODUCTOR": "LOTETDI16", "VARIEDAD": "PRIMADONNA", "KG_Ha_2024": 6127.5, "KG_Ha_2025": 3878.0}, {"LOTE PRODUCTOR": "LOTETDI17", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 6220.0, "KG_Ha_2025": 3953.111111111111}, {"LOTE PRODUCTOR": "LOTETDI18", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 7010.190476190476, "KG_Ha_2025": 4124.714285714286}, {"LOTE PRODUCTOR": "LOTETDI2", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 4668.202247191011, "KG_Ha_2025": 3433.0337078651686}, {"LOTE PRODUCTOR": "LOTETDI3", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 5462.571428571428, "KG_Ha_2025": 2838.0}, {"LOTE PRODUCTOR": "LOTETDI4", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 6496.428571428571, "KG_Ha_2025": 3717.0}, {"LOTE PRODUCTOR": "LOTETDI5", "VARIEDAD": "FARTHING", "KG_Ha_2024": 5283.846153846154, "KG_Ha_2025": 3448.205128205128}, {"LOTE PRODUCTOR": "LOTETDI5", "VARIEDAD": "SAN JOAQUIN", "KG_Ha_2024": 4272.857142857143, "KG_Ha_2025": 2855.952380952381}, {"LOTE PRODUCTOR": "LOTETDI5", "VARIEDAD": "SCINTILLA", "KG_Ha_2024": 6633.817073170732, "KG_Ha_2025": 1804.670731707317}, {"LOTE PRODUCTOR": "LOTETDI6", "VARIEDAD": "PRIMADONNA", "KG_Ha_2024": 4906.0, "KG_Ha_2025": 2728.0}, {"LOTE PRODUCTOR": "LOTETDI6", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 7096.39344262295, "KG_Ha_2Options": 4165.737704918033}, {"LOTE PRODUCTOR": "LOTETDI7", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 8203.461538461539, "KG_Ha_2025": 4828.269230769231}, {"LOTE PRODUCTOR": "LOTETDI8", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 7362.361111111111, "KG_Ha_2025": 4606.666666666667}, {"LOTE PRODUCTOR": "LOTETDI9", "VARIEDAD": "PRIMADONNA", "KG_Ha_2024": 4082.2, "KG_Ha_2025": 3738.4}, {"LOTE PRODUCTOR": "LOTETDI9", "VARIEDAD": "SNOWCHASER", "KG_Ha_2024": 6036.9375, "KG_Ha_2025": 3785.375}], "data-6e5a6067b5e4c6c0b3c69c6ac12c3325": [{"x": 0, "y": 0}, {"x": 16670.36440677966, "y": 16670.36440677966}]}};
+
+        // Renderizar los gráficos en sus divs correspondientes
+        vegaEmbed('#chart1', spec1, { "actions": true }).catch(console.error);
+        vegaEmbed('#chart2', spec2, { "actions": true }).catch(console.error);
+        vegaEmbed('#chart3', spec3, { "actions": true }).catch(console.error);
+        vegaEmbed('#chart4', spec4, { "actions": true }).catch(console.error);
+    </script>
+</body>
+</html>
